@@ -3,113 +3,104 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Analytics • AdaptiveTraffic AI</title>
+    <title>AdaptiveTraffic AI • Analytics</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-<div class="app-shell">
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">AT</div>
-            <div class="brand-text">
-                <h2>AdaptiveTraffic AI</h2>
-                <span>Smart Signal Platform</span>
-            </div>
-        </div>
-        <nav class="nav-links">
-            <a href="/" class="nav-item">Overview</a>
-            <a href="/dashboard" class="nav-item">Live Dashboard</a>
-            <a href="/analytics" class="nav-item active">Analytics & History</a>
-            <a href="/settings" class="nav-item">Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="sim-pill"><span class="dot dot-yellow"></span> SIMULATION MODE</div>
-            <div>Fixed-time vs adaptive benchmarks use simulated traffic cycles.</div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="page-header">
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/" class="brand">
+            <div class="brand-mark">AT</div>
             <div>
-                <h1>Traffic Analytics & History</h1>
-                <p class="page-subtitle">Density comparisons, vehicle distributions, and fixed-time vs adaptive waiting time benchmarks.</p>
+                <span class="brand-title">AdaptiveTraffic AI</span>
+                <span class="brand-sub">Smart Signal Management</span>
             </div>
-            <button class="btn btn-secondary" onclick="loadAnalyticsPage()">Refresh Charts</button>
+        </a>
+        <nav class="topnav">
+            <a href="/" class="nav-pill">Overview</a>
+            <a href="/dashboard" class="nav-pill">Live Monitor & Signals</a>
+            <a href="/analytics" class="nav-pill active">Analytics</a>
+            <a href="/settings" class="nav-pill">Settings</a>
+        </nav>
+        <div class="topbar-meta">
+            <span class="mode-chip"><span class="status-dot warn"></span> SIMULATION ONLY</span>
         </div>
+    </div>
+</header>
 
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <span class="kpi-label">Adaptive Avg Wait</span>
-                <span class="kpi-value" id="kpi-adaptive-wait">--</span>
-                <span class="kpi-meta">AI-recommended timings</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Fixed-Time Avg Wait</span>
-                <span class="kpi-value" id="kpi-fixed-wait">--</span>
-                <span class="kpi-meta">30s baseline comparison</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Estimated Reduction</span>
-                <span class="kpi-value" id="kpi-wait-reduction" style="color:var(--signal-green);">--</span>
-                <span class="kpi-meta">Lower delay with adaptive mode</span>
-            </div>
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Traffic Analytics &amp; History</h1>
+            <p>Vehicle density comparisons, class distributions, and fixed-time vs adaptive waiting time benchmarks.</p>
         </div>
+        <button class="btn btn-secondary" onclick="loadAnalyticsPage()">Refresh Charts</button>
+    </div>
 
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Traffic Density Comparison by Road</span>
-                </div>
-                <div class="chart-container"><canvas id="chart-road-density"></canvas></div>
-            </div>
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Fixed-Time vs Adaptive Waiting Time</span>
-                </div>
-                <div class="chart-container"><canvas id="chart-fixed-adaptive"></canvas></div>
-            </div>
+    <div class="kpi-row" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+        <div class="kpi-card">
+            <span class="kpi-label">Adaptive Avg Wait</span>
+            <span class="kpi-value" id="kpi-adaptive-wait">--</span>
+            <span class="kpi-meta">AI-recommended timings</span>
         </div>
-
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Traffic Volume Over Time</span>
-                </div>
-                <div class="chart-container"><canvas id="chart-timeline"></canvas></div>
-            </div>
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Latest Vehicle Type Distribution</span>
-                </div>
-                <div class="chart-container"><canvas id="chart-vehicle-types"></canvas></div>
-            </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Fixed-Time Avg Wait</span>
+            <span class="kpi-value" id="kpi-fixed-wait">--</span>
+            <span class="kpi-meta">Baseline comparison</span>
         </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Estimated Reduction</span>
+            <span class="kpi-value" id="kpi-wait-reduction" style="color:var(--green);">--</span>
+            <span class="kpi-meta">Lower delay with adaptive timing</span>
+        </div>
+    </div>
 
+    <div class="grid-2">
         <div class="card">
-            <div class="card-header">
-                <span class="card-title">Traffic History by Date & Time</span>
-                <span class="card-subtitle">Most recent 20 recorded observations</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Timestamp (UTC)</th>
-                        <th>Road</th>
-                        <th>Total</th>
-                        <th>Car / Moto / Bus / Truck</th>
-                        <th>Density</th>
-                        <th>Avg Wait</th>
-                        <th>Source</th>
-                    </tr>
-                    </thead>
-                    <tbody id="analytics-history-body"></tbody>
-                </table>
-            </div>
+            <div class="card-head"><span class="card-title">Traffic Density Comparison by Road</span></div>
+            <div class="chart-box"><canvas id="chart-road-density"></canvas></div>
         </div>
-    </main>
-</div>
+        <div class="card">
+            <div class="card-head"><span class="card-title">Fixed-Time vs Adaptive Waiting Time</span></div>
+            <div class="chart-box"><canvas id="chart-fixed-adaptive"></canvas></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head"><span class="card-title">Traffic Volume Over Time</span></div>
+            <div class="chart-box"><canvas id="chart-timeline"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><span class="card-title">Latest Vehicle Class Distribution</span></div>
+            <div class="chart-box"><canvas id="chart-vehicle-types"></canvas></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <span class="card-title">Traffic History by Date &amp; Time</span>
+            <span class="card-sub">Most recent 20 recorded observations</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Road</th>
+                    <th>Total</th>
+                    <th>Car / Moto / Bus / Truck</th>
+                    <th>Density</th>
+                    <th>Avg Wait</th>
+                    <th>Source / Backend</th>
+                </tr>
+                </thead>
+                <tbody id="analytics-history-body"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/traffic.js') }}"></script>

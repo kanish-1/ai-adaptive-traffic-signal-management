@@ -30,10 +30,13 @@ def create_app(config_class=Config, seed_demo: bool = True) -> Flask:
     db.init_app(app)
     init_db(app, seed_demo=seed_demo)
 
-    # Initialize hybrid YOLO / OpenCV fallback detector
+    # Initialize hybrid YOLO / OpenCV MOG2 detector
     app.config["VEHICLE_DETECTOR"] = VehicleDetector(
         model_path=app.config["YOLO_MODEL_PATH"],
         confidence=app.config["YOLO_CONFIDENCE"],
+        iou=app.config["YOLO_IOU"],
+        imgsz=app.config["YOLO_IMGSZ"],
+        motion_assist=app.config["MOTION_ASSIST_ENABLED"],
     )
 
     # Register REST API blueprints

@@ -99,13 +99,30 @@ def run_detection():
         return jsonify({"error": f"Invalid road_code '{road_code}'. Expected N, S, E, or W."}), 400
 
     detector = current_app.config["VEHICLE_DETECTOR"]
+    raw_conf = payload.get("confidence")
+    conf_override = None
+    if raw_conf is not None and str(raw_conf).strip() != "":
+        try:
+            conf_override = max(0.05, min(0.95, float(raw_conf)))
+        except (TypeError, ValueError):
+            return jsonify({"error": "confidence must be a number between 0.05 and 0.95."}), 400
+
+    motion_assist = payload.get("motion_assist")
+    if motion_assist is not None:
+        motion_assist = bool(motion_assist) if isinstance(motion_assist, bool) else str(motion_assist).lower() in {"1", "true", "yes", "on"}
 
     try:
         if mode == "sample_video":
             sample_path = os.path.join(current_app.config["SAMPLE_DATA_FOLDER"], "sample_traffic.mp4")
             if not os.path.exists(sample_path):
                 generate_sample_traffic_video(sample_path)
-            result = detector.detect_video(sample_path, road_code=road.code, lane_count=road.lane_count)
+            result = detector.detect_video(
+                sample_path,
+                road_code=road.code,
+                lane_count=road.lane_count,
+                conf_override=conf_override,
+                motion_assist=motion_assist,
+            )
         elif mode == "video":
             if not video_filename:
                 return jsonify({"error": "video_filename is required when mode='video'."}), 400
@@ -115,7 +132,13 @@ def run_detection():
                 log_event("ERROR", "DETECTION", f"Requested video file not found: {safe_name}")
                 db.session.commit()
                 return jsonify({"error": f"Video file '{safe_name}' not found in uploads."}), 404
-            result = detector.detect_video(video_path, road_code=road.code, lane_count=road.lane_count)
+            result = detector.detect_video(
+                video_path,
+                road_code=road.code,
+                lane_count=road.lane_count,
+                conf_override=conf_override,
+                motion_assist=motion_assist,
+            )
         elif mode == "camera":
             if not detector.check_camera(0):
                 log_event("WARNING", "DETECTION", f"Camera unavailable for {road.name}; falling back to demo detection.")
@@ -190,6 +213,19 @@ def upload_video():
             400,
         )
 
+    raw_conf = request.form.get("confidence")
+    conf_override = None
+    if raw_conf is not None and str(raw_conf).strip() != "":
+        try:
+            conf_override = max(0.05, min(0.95, float(raw_conf)))
+        except (TypeError, ValueError):
+            return jsonify({"error": "confidence must be a number between 0.05 and 0.95."}), 400
+
+    raw_motion = request.form.get("motion_assist")
+    motion_assist = None
+    if raw_motion is not None:
+        motion_assist = str(raw_motion).lower() in {"1", "true", "yes", "on"}
+
     os.makedirs(current_app.config["UPLOAD_FOLDER"], exist_ok=True)
     save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
     file.save(save_path)
@@ -197,9 +233,20 @@ def upload_video():
     detector = current_app.config["VEHICLE_DETECTOR"]
     try:
         if is_video:
-            result = detector.detect_video(save_path, road_code=road.code, lane_count=road.lane_count)
+            result = detector.detect_video(
+                save_path,
+                road_code=road.code,
+                lane_count=road.lane_count,
+                conf_override=conf_override,
+                motion_assist=motion_assist,
+            )
         else:
-            result = detector.detect_image(save_path, road_code=road.code, lane_count=road.lane_count)
+            result = detector.detect_image(
+                save_path,
+                road_code=road.code,
+                lane_count=road.lane_count,
+                conf_override=conf_override,
+            )
     except Exception as exc:
         log_event("ERROR", "DETECTION", f"Failed to process uploaded media '{filename}': {exc}")
         db.session.commit()

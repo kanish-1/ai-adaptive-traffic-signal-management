@@ -3,133 +3,143 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI-Powered Adaptive Traffic Signal Management</title>
+    <title>AdaptiveTraffic AI • Overview</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-<div class="app-shell">
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">AT</div>
-            <div class="brand-text">
-                <h2>AdaptiveTraffic AI</h2>
-                <span>Smart Signal Platform</span>
-            </div>
-        </div>
-        <nav class="nav-links">
-            <a href="/" class="nav-item active">Overview</a>
-            <a href="/dashboard" class="nav-item">Live Dashboard</a>
-            <a href="/analytics" class="nav-item">Analytics & History</a>
-            <a href="/settings" class="nav-item">Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="sim-pill"><span class="dot dot-yellow"></span> SIMULATION MODE</div>
-            <div>Recommendation engine only. Not connected to physical traffic hardware.</div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="page-header">
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/" class="brand">
+            <div class="brand-mark">AT</div>
             <div>
-                <h1>AI-Powered Adaptive Traffic Signal Management</h1>
-                <p class="page-subtitle">Intelligent multi-road vehicle detection, density forecasting, and conflict-free signal timing recommendation.</p>
+                <span class="brand-title">AdaptiveTraffic AI</span>
+                <span class="brand-sub">Smart Signal Management</span>
             </div>
-            <div class="controls-inline">
-                <a href="/dashboard" class="btn btn-primary">Open Live Dashboard</a>
-                <a href="/analytics" class="btn btn-secondary">View Analytics</a>
-            </div>
+        </a>
+        <nav class="topnav">
+            <a href="/" class="nav-pill active">Overview</a>
+            <a href="/dashboard" class="nav-pill">Live Monitor & Signals</a>
+            <a href="/analytics" class="nav-pill">Analytics</a>
+            <a href="/settings" class="nav-pill">Settings</a>
+        </nav>
+        <div class="topbar-meta">
+            <span class="mode-chip"><span class="status-dot warn"></span> SIMULATION ONLY</span>
         </div>
+    </div>
+</header>
 
-        <div class="status-banner">
-            <span><strong>Safety Notice:</strong> This academic prototype operates strictly in <strong>Simulation / Recommendation Mode</strong>. Simulated data is clearly labelled and never claimed as live public camera feeds.</span>
-            <span class="badge badge-low" id="health-badge">Checking API...</span>
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>AI-Powered Adaptive Traffic Signal Management</h1>
+            <p>Hybrid YOLOv8 + OpenCV MOG2 vehicle detection, density forecasting, and conflict-free signal optimization.</p>
         </div>
-
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <span class="kpi-label">Total Vehicles</span>
-                <span class="kpi-value" id="ov-total">--</span>
-                <span class="kpi-meta">Latest intersection snapshot</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Monitored Roads</span>
-                <span class="kpi-value" id="ov-roads">4</span>
-                <span class="kpi-meta">North • South • East • West</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Traffic Density</span>
-                <span class="kpi-value" id="ov-density">--</span>
-                <span class="kpi-meta">Average across approaches</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Avg Waiting Time</span>
-                <span class="kpi-value" id="ov-wait">--</span>
-                <span class="kpi-meta">Estimated adaptive wait</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Active Signal</span>
-                <span class="kpi-value" id="ov-signal" style="font-size:20px;">--</span>
-                <span class="kpi-meta">Simulated priority corridor</span>
-            </div>
+        <div class="btn-row">
+            <a href="/dashboard" class="btn btn-primary">Open Live Monitor</a>
+            <a href="/analytics" class="btn btn-secondary">View Analytics</a>
         </div>
+    </div>
 
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">System Architecture Modules</span>
-                    <span class="badge badge-info">End-to-End</span>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>Module</th><th>Technology</th><th>Status</th></tr>
-                        </thead>
-                        <tbody>
-                        <tr><td>Vehicle Detection</td><td>OpenCV + YOLO (optional fallback active)</td><td><span class="badge badge-low">Ready</span></td></tr>
+    <div class="alert-bar" id="ov-alert">
+        <span><strong>Safety Notice:</strong> Academic prototype operating strictly in <strong>Simulation / Recommendation Mode</strong>. Demo data is clearly labelled.</span>
+        <span class="badge badge-info" id="health-badge">Checking API...</span>
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <span class="kpi-label">Total Vehicles</span>
+            <span class="kpi-value" id="ov-total">--</span>
+            <span class="kpi-meta">Latest intersection snapshot</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Monitored Roads</span>
+            <span class="kpi-value" id="ov-roads">4</span>
+            <span class="kpi-meta">North • South • East • West</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Traffic Density</span>
+            <span class="kpi-value" id="ov-density">--</span>
+            <span class="kpi-meta">Average across approaches</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Avg Wait Time</span>
+            <span class="kpi-value" id="ov-wait">--</span>
+            <span class="kpi-meta">Estimated adaptive wait</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Active Signal</span>
+            <span class="kpi-value" id="ov-signal" style="font-size:19px;">--</span>
+            <span class="kpi-meta">Simulated priority corridor</span>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <span class="card-title">System Modules</span>
+                <span class="badge badge-low">All Connected</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Module</th><th>Engine</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr><td>Vehicle Detection</td><td>YOLOv8 (high-res imgsz=1280) + OpenCV MOG2 Motion Assist</td><td><span class="badge badge-low">Ready</span></td></tr>
                         <tr><td>Density Prediction</td><td>EWMA + Linear Regression (scikit-learn)</td><td><span class="badge badge-low">Ready</span></td></tr>
-                        <tr><td>Signal Optimizer</td><td>Adaptive queue/priority + safety rules</td><td><span class="badge badge-low">Ready</span></td></tr>
-                        <tr><td>REST Backend</td><td>Python 3 • Flask • SQLAlchemy • SQLite</td><td><span class="badge badge-low">Online</span></td></tr>
-                        <tr><td>Frontend UI</td><td>Responsive Dark Dashboard • Chart.js</td><td><span class="badge badge-low">Online</span></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Detector Backend Status</span>
-                    <span class="badge badge-warn" id="ov-backend">--</span>
-                </div>
-                <p id="ov-backend-msg" style="color:var(--text-secondary);font-size:13px;margin-bottom:14px;">Loading detector diagnostics...</p>
-                <div class="controls-inline">
-                    <a href="/dashboard#monitoring" class="btn btn-primary">Run Vehicle Detection</a>
-                    <a href="/dashboard#signals" class="btn btn-secondary">Simulate Signals</a>
-                    <a href="/settings" class="btn btn-secondary">Configure Limits</a>
-                </div>
+                        <tr><td>Signal Optimizer</td><td>Adaptive queue/priority + NS/EW safety rules</td><td><span class="badge badge-low">Ready</span></td></tr>
+                        <tr><td>Backend API & DB</td><td>Flask REST • SQLAlchemy • SQLite (7 tables)</td><td><span class="badge badge-low">Online</span></td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </main>
-</div>
+
+        <div class="card">
+            <div class="card-head">
+                <span class="card-title">Active Detector Diagnostics</span>
+                <span class="badge badge-info" id="ov-backend">--</span>
+            </div>
+            <p id="ov-backend-msg" style="color:var(--text-secondary);font-size:13px;margin-bottom:14px;">Loading detector status...</p>
+            <div class="telemetry-strip" style="grid-template-columns:repeat(3,1fr);">
+                <div class="telemetry-item">Confidence<strong id="ov-conf">--</strong></div>
+                <div class="telemetry-item">YOLO imgSz<strong id="ov-imgsz">--</strong></div>
+                <div class="telemetry-item">Motion Assist<strong id="ov-motion">--</strong></div>
+            </div>
+            <div class="btn-row wrap">
+                <a href="/dashboard" class="btn btn-primary">Upload MP4 & Detect</a>
+                <a href="/settings" class="btn btn-secondary">Tune Signal Limits</a>
+            </div>
+        </div>
+    </div>
+</main>
 
 <script>
-async function loadOverview() {
+document.addEventListener("DOMContentLoaded", async () => {
     try {
         const [dRes, hRes] = await Promise.all([fetch("/api/dashboard"), fetch("/api/health")]);
+        if (!dRes.ok || !hRes.ok) throw new Error("API returned error status");
         const d = await dRes.json();
         const h = await hRes.json();
-        document.getElementById("ov-total").textContent = d.kpis.total_vehicles_detected;
-        document.getElementById("ov-roads").textContent = d.kpis.monitored_roads;
-        document.getElementById("ov-density").textContent = d.kpis.current_traffic_density;
-        document.getElementById("ov-wait").textContent = d.kpis.average_wait_seconds + "s";
-        document.getElementById("ov-signal").textContent = d.kpis.active_signal_road + " (" + d.kpis.active_direction_group + ")";
+        const k = d.kpis || {};
+        document.getElementById("ov-total").textContent = k.total_vehicles_detected ?? 0;
+        document.getElementById("ov-roads").textContent = k.monitored_roads ?? 4;
+        document.getElementById("ov-density").textContent = k.current_traffic_density ?? "Low";
+        document.getElementById("ov-wait").textContent = `${k.average_wait_seconds ?? 0}s`;
+        document.getElementById("ov-signal").textContent = `${k.active_signal_road || "-"} (${k.active_direction_group || "NS"})`;
+
+        const det = h.detector || {};
         document.getElementById("health-badge").textContent = h.status === "ok" ? "API & DB Healthy" : "Degraded";
-        document.getElementById("ov-backend").textContent = h.detector?.backend || "fallback";
-        document.getElementById("ov-backend-msg").textContent = h.detector?.message || "Ready for video or demo detection.";
-    } catch (e) {
-        document.getElementById("health-badge").textContent = "Offline";
+        document.getElementById("health-badge").className = "badge " + (h.status === "ok" ? "badge-low" : "badge-error");
+        document.getElementById("ov-backend").textContent = det.backend || "opencv_mog2";
+        document.getElementById("ov-backend-msg").textContent = det.message || "Ready for MP4 video or demo detection.";
+        document.getElementById("ov-conf").textContent = det.confidence_threshold ?? "--";
+        document.getElementById("ov-imgsz").textContent = det.imgsz ?? "--";
+        document.getElementById("ov-motion").textContent = det.motion_assist_enabled ? "ON" : "OFF";
+    } catch (err) {
+        const b = document.getElementById("health-badge");
+        b.textContent = "API Offline";
+        b.className = "badge badge-error";
+        document.getElementById("ov-alert").classList.add("error");
     }
-}
-document.addEventListener("DOMContentLoaded", loadOverview);
+});
 </script>
 </body>
 </html>

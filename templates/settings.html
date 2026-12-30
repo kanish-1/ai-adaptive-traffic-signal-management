@@ -3,114 +3,110 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Settings • AdaptiveTraffic AI</title>
+    <title>AdaptiveTraffic AI • Settings</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-<div class="app-shell">
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">AT</div>
-            <div class="brand-text">
-                <h2>AdaptiveTraffic AI</h2>
-                <span>Smart Signal Platform</span>
-            </div>
-        </div>
-        <nav class="nav-links">
-            <a href="/" class="nav-item">Overview</a>
-            <a href="/dashboard" class="nav-item">Live Dashboard</a>
-            <a href="/analytics" class="nav-item">Analytics & History</a>
-            <a href="/settings" class="nav-item active">Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="sim-pill"><span class="dot dot-yellow"></span> SIMULATION MODE</div>
-            <div>Changes update the local SQLite database immediately.</div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="page-header">
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/" class="brand">
+            <div class="brand-mark">AT</div>
             <div>
-                <h1>System Settings</h1>
-                <p class="page-subtitle">Configure signal timing limits, road priority weights, safety intervals, and operating mode.</p>
+                <span class="brand-title">AdaptiveTraffic AI</span>
+                <span class="brand-sub">Smart Signal Management</span>
             </div>
-            <button class="btn btn-primary" id="btn-save-settings">Save Configuration</button>
+        </a>
+        <nav class="topnav">
+            <a href="/" class="nav-pill">Overview</a>
+            <a href="/dashboard" class="nav-pill">Live Monitor & Signals</a>
+            <a href="/analytics" class="nav-pill">Analytics</a>
+            <a href="/settings" class="nav-pill active">Settings</a>
+        </nav>
+        <div class="topbar-meta">
+            <span class="mode-chip"><span class="status-dot warn"></span> SIMULATION ONLY</span>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>System Settings</h1>
+            <p>Configure signal timing limits, safety intervals, detection defaults, and per-road priority weights.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-save-settings">Save Configuration</button>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head"><span class="card-title">Signal Timing &amp; Safety Limits</span></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s-min-green">Min Green (seconds)</label>
+                    <input type="number" id="s-min-green" min="5" max="180" />
+                </div>
+                <div class="form-group">
+                    <label for="s-max-green">Max Green (seconds)</label>
+                    <input type="number" id="s-max-green" min="5" max="180" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s-yellow">Yellow Interval (s)</label>
+                    <input type="number" id="s-yellow" min="1" max="15" />
+                </div>
+                <div class="form-group">
+                    <label for="s-all-red">All-Red Clearance (s)</label>
+                    <input type="number" id="s-all-red" min="1" max="15" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s-ped">Pedestrian Time (s)</label>
+                    <input type="number" id="s-ped" min="5" max="60" />
+                </div>
+                <div class="form-group">
+                    <label for="s-fixed">Fixed Baseline Green (s)</label>
+                    <input type="number" id="s-fixed" min="5" max="180" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="s-conf">Default YOLO Confidence (0.05–0.90)</label>
+                    <input type="number" id="s-conf" step="0.02" min="0.05" max="0.90" />
+                </div>
+                <div class="form-group">
+                    <label for="s-mode">Operating Mode</label>
+                    <select id="s-mode">
+                        <option value="demo">Demo Mode (Simulated)</option>
+                        <option value="video">Video Upload Mode</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btn-row wrap" style="margin-top:8px;">
+                <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary);">
+                    <input type="checkbox" id="s-ped-enabled" /> Pedestrian Phase
+                </label>
+                <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary);">
+                    <input type="checkbox" id="s-em-enabled" /> Emergency Override
+                </label>
+                <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-secondary);">
+                    <input type="checkbox" id="s-motion-enabled" /> Hybrid Motion-Assist (MOG2)
+                </label>
+            </div>
         </div>
 
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Signal Timing & Safety Limits</span>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="s-min-green">Min Green (seconds)</label>
-                        <input type="number" id="s-min-green" min="5" max="180" />
-                    </div>
-                    <div class="form-group">
-                        <label for="s-max-green">Max Green (seconds)</label>
-                        <input type="number" id="s-max-green" min="5" max="180" />
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="s-yellow">Yellow Interval (seconds)</label>
-                        <input type="number" id="s-yellow" min="1" max="15" />
-                    </div>
-                    <div class="form-group">
-                        <label for="s-all-red">All-Red Clearance (seconds)</label>
-                        <input type="number" id="s-all-red" min="1" max="15" />
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="s-ped">Pedestrian Time (seconds)</label>
-                        <input type="number" id="s-ped" min="5" max="60" />
-                    </div>
-                    <div class="form-group">
-                        <label for="s-fixed">Fixed-Time Baseline Green (s)</label>
-                        <input type="number" id="s-fixed" min="5" max="180" />
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="s-mode">Operating Mode</label>
-                        <select id="s-mode">
-                            <option value="demo">Demo Mode (Simulated Data)</option>
-                            <option value="video">Video Upload Mode</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="s-speed">Simulation Speed Multiplier</label>
-                        <input type="number" id="s-speed" step="0.1" min="0.2" max="10" />
-                    </div>
-                </div>
-                <div class="controls-inline" style="margin-top:8px;">
-                    <label style="display:flex;align-items:center;gap:7px;font-size:13px;">
-                        <input type="checkbox" id="s-ped-enabled" /> Enable Pedestrian Phase
-                    </label>
-                    <label style="display:flex;align-items:center;gap:7px;font-size:13px;">
-                        <input type="checkbox" id="s-em-enabled" /> Enable Emergency Override
-                    </label>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Road Priorities & Lane Counts</span>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>Road</th><th>Group</th><th>Priority Weight (0.5 - 3.0)</th><th>Lanes (1 - 6)</th></tr>
-                        </thead>
-                        <tbody id="road-settings-body"></tbody>
-                    </table>
-                </div>
+        <div class="card">
+            <div class="card-head"><span class="card-title">Road Priorities &amp; Lane Counts</span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Road</th><th>Group</th><th>Priority (0.5–3.0)</th><th>Lanes (1–6)</th></tr></thead>
+                    <tbody id="road-settings-body"></tbody>
+                </table>
             </div>
         </div>
-    </main>
-</div>
+    </div>
+</main>
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/traffic.js') }}"></script>
@@ -126,13 +122,13 @@ async function loadSettings() {
         document.getElementById("s-all-red").value = s.all_red_seconds ?? 2;
         document.getElementById("s-ped").value = s.pedestrian_seconds ?? 12;
         document.getElementById("s-fixed").value = s.fixed_green_seconds ?? 30;
+        document.getElementById("s-conf").value = s.yolo_confidence ?? 0.18;
         document.getElementById("s-mode").value = s.operating_mode ?? "demo";
-        document.getElementById("s-speed").value = s.simulation_speed ?? 1.0;
         document.getElementById("s-ped-enabled").checked = Boolean(s.pedestrian_enabled);
         document.getElementById("s-em-enabled").checked = Boolean(s.emergency_priority_enabled);
+        document.getElementById("s-motion-enabled").checked = s.motion_assist_enabled !== false;
 
-        const tbody = document.getElementById("road-settings-body");
-        tbody.innerHTML = (data.roads || []).map(r => `
+        document.getElementById("road-settings-body").innerHTML = (data.roads || []).map(r => `
             <tr data-code="${escapeHtml(r.code)}">
                 <td><strong>${escapeHtml(r.name)}</strong></td>
                 <td>${escapeHtml(r.direction_group)}</td>
@@ -146,13 +142,13 @@ async function loadSettings() {
 }
 
 async function saveSettings() {
-    const roadRows = Array.from(document.querySelectorAll("#road-settings-body tr"));
-    const roads = roadRows.map(tr => ({
+    const btn = document.getElementById("btn-save-settings");
+    btn.disabled = true;
+    const roads = Array.from(document.querySelectorAll("#road-settings-body tr")).map(tr => ({
         code: tr.dataset.code,
         priority_weight: parseFloat(tr.querySelector(".road-pw").value),
         lane_count: parseInt(tr.querySelector(".road-lanes").value, 10),
     }));
-
     const payload = {
         settings: {
             min_green_seconds: parseInt(document.getElementById("s-min-green").value, 10),
@@ -161,14 +157,14 @@ async function saveSettings() {
             all_red_seconds: parseInt(document.getElementById("s-all-red").value, 10),
             pedestrian_seconds: parseInt(document.getElementById("s-ped").value, 10),
             fixed_green_seconds: parseInt(document.getElementById("s-fixed").value, 10),
+            yolo_confidence: parseFloat(document.getElementById("s-conf").value),
             operating_mode: document.getElementById("s-mode").value,
-            simulation_speed: parseFloat(document.getElementById("s-speed").value),
             pedestrian_enabled: document.getElementById("s-ped-enabled").checked,
             emergency_priority_enabled: document.getElementById("s-em-enabled").checked,
+            motion_assist_enabled: document.getElementById("s-motion-enabled").checked,
         },
         roads,
     };
-
     try {
         const res = await fetch("/api/settings", {
             method: "POST",
@@ -180,6 +176,8 @@ async function saveSettings() {
         showToast("Settings saved successfully.");
     } catch (err) {
         showToast(err.message, true);
+    } finally {
+        btn.disabled = false;
     }
 }
 

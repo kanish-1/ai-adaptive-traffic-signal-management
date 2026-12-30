@@ -44,6 +44,8 @@ def update_settings():
                     val = float(raw_val)
                     if key == "simulation_speed" and (val < 0.2 or val > 10.0):
                         return jsonify({"error": "simulation_speed must be between 0.2 and 10.0."}), 400
+                    if key == "yolo_confidence" and (val < 0.05 or val > 0.90):
+                        return jsonify({"error": "yolo_confidence must be between 0.05 and 0.90."}), 400
                     row.value = str(val)
                 elif row.value_type == "bool":
                     row.value = "true" if str(raw_val).lower() in {"1", "true", "yes", "on"} else "false"

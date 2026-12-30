@@ -33,6 +33,8 @@ DEFAULT_SETTINGS = [
     ("operating_mode", "demo", "str", "Operating mode: demo or video"),
     ("simulation_speed", "1.0", "float", "Simulation countdown speed multiplier"),
     ("prediction_horizon_minutes", "15", "int", "Forecast horizon in minutes"),
+    ("yolo_confidence", "0.18", "float", "YOLO detection confidence threshold (0.05 - 0.90)"),
+    ("motion_assist_enabled", "true", "bool", "Use OpenCV MOG2 motion detection to assist overhead/drone MP4 videos"),
     ("simulation_only_banner", "true", "bool", "Display simulation/recommendation mode notice"),
 ]
 

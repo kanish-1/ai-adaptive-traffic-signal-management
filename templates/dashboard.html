@@ -3,249 +3,310 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Live Dashboard • AdaptiveTraffic AI</title>
+    <title>AdaptiveTraffic AI • Live Monitor & Signals</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-<div class="app-shell">
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">AT</div>
-            <div class="brand-text">
-                <h2>AdaptiveTraffic AI</h2>
-                <span>Smart Signal Platform</span>
-            </div>
-        </div>
-        <nav class="nav-links">
-            <a href="/" class="nav-item">Overview</a>
-            <a href="/dashboard" class="nav-item active">Live Dashboard</a>
-            <a href="/analytics" class="nav-item">Analytics & History</a>
-            <a href="/settings" class="nav-item">Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="sim-pill"><span class="dot dot-yellow"></span> SIMULATION MODE</div>
-            <div>Adaptive timing recommendations only. No real signal hardware control.</div>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <div class="page-header">
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/" class="brand">
+            <div class="brand-mark">AT</div>
             <div>
-                <h1>Live Traffic Dashboard</h1>
-                <p class="page-subtitle">Real-time simulation, AI detection preview, density forecast, and adaptive signal control.</p>
+                <span class="brand-title">AdaptiveTraffic AI</span>
+                <span class="brand-sub">Smart Signal Management</span>
             </div>
-            <div class="controls-inline">
-                <button class="btn btn-secondary" onclick="refreshDashboard()">Refresh Data</button>
-                <button class="btn btn-primary" id="btn-recommend">Recalculate Signal Plan</button>
-            </div>
+        </a>
+        <nav class="topnav">
+            <a href="/" class="nav-pill">Overview</a>
+            <a href="/dashboard" class="nav-pill active">Live Monitor & Signals</a>
+            <a href="/analytics" class="nav-pill">Analytics</a>
+            <a href="/settings" class="nav-pill">Settings</a>
+        </nav>
+        <div class="topbar-meta">
+            <span class="mode-chip"><span class="status-dot warn"></span> SIMULATION ONLY</span>
         </div>
+    </div>
+</header>
 
-        <div class="status-banner">
-            <span><strong>Status:</strong> <span id="data-notice">Loading...</span> • Strictly Simulation / Recommendation Mode</span>
-            <span class="badge badge-info">Conflict-Free Safety Enforced</span>
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Live Traffic Monitor & Signal Control</h1>
+            <p>Upload MP4 traffic videos, run hybrid YOLO + MOG2 detection, inspect per-lane counts, and simulate adaptive signals.</p>
         </div>
-
-        <!-- 1. Overview KPIs -->
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <span class="kpi-label">Total Vehicles Detected</span>
-                <span class="kpi-value" id="kpi-total-vehicles">--</span>
-                <span class="kpi-meta">Across 4 approaches</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Monitored Roads</span>
-                <span class="kpi-value" id="kpi-roads">4</span>
-                <span class="kpi-meta">N / S / E / W</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Current Density</span>
-                <span class="kpi-value" id="kpi-density">--</span>
-                <span class="kpi-meta">Low / Medium / High</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Average Wait Time</span>
-                <span class="kpi-value" id="kpi-wait">--</span>
-                <span class="kpi-meta">Estimated adaptive delay</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Active Simulated Signal</span>
-                <span class="kpi-value" id="kpi-active-signal" style="font-size:19px;">--</span>
-                <span class="kpi-meta">Priority green corridor</span>
-            </div>
+        <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-refresh">Refresh Data</button>
+            <button class="btn btn-primary" id="btn-recommend">Recalculate Signal Plan</button>
         </div>
+    </div>
 
-        <!-- 2. Live Traffic Monitoring (4 Roads) -->
-        <section id="monitoring">
-            <div class="grid-4" id="roads-grid"></div>
-        </section>
+    <div class="alert-bar" id="top-alert">
+        <span id="data-notice">Loading intersection state...</span>
+        <span class="badge badge-info" id="detector-badge">Detector: --</span>
+    </div>
 
-        <!-- Detection Preview + 4-Way Signal Control -->
-        <div class="grid-2">
-            <!-- Vehicle Detection Panel -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Vehicle Detection & Upload</div>
-                        <div class="card-subtitle">OpenCV / YOLO pipeline with per-lane counts & bounding boxes</div>
-                    </div>
-                </div>
-                <div class="preview-frame" id="detection-preview">
-                    <span>Click "Run Demo Detection" or upload a traffic video/image</span>
-                </div>
-                <div id="detection-status" class="card-subtitle" style="margin:10px 0 12px;">Idle • Ready to analyze media or synthetic sample video.</div>
-
-                <div class="form-row" style="margin-bottom:10px;">
-                    <div class="form-group" style="margin:0;">
-                        <label for="detect-road-select">Target Road</label>
-                        <select id="detect-road-select">
-                            <option value="N">North (N)</option>
-                            <option value="S">South (S)</option>
-                            <option value="E">East (E)</option>
-                            <option value="W">West (W)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin:0;">
-                        <label for="upload-file-input">Upload Video / Image</label>
-                        <input type="file" id="upload-file-input" class="form-control" accept=".mp4,.avi,.mov,.mkv,.webm,.jpg,.jpeg,.png" />
-                    </div>
-                </div>
-                <div class="controls-inline">
-                    <button class="btn btn-primary" id="btn-detect-demo">Run Demo Detection</button>
-                    <button class="btn btn-secondary" id="btn-detect-sample">Analyze Sample MP4</button>
-                    <button class="btn btn-secondary" id="btn-upload">Upload & Detect</button>
-                </div>
-            </div>
-
-            <!-- 3. Traffic Signal Control -->
-            <div class="card" id="signals">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">4-Way Intersection Signal Control</div>
-                        <div class="card-subtitle">Interactive RED / YELLOW / GREEN simulation</div>
-                    </div>
-                    <button class="btn btn-primary" id="btn-sim-toggle">Start Simulation</button>
-                </div>
-
-                <div class="intersection-box">
-                    <div class="road-strip-v"></div>
-                    <div class="road-strip-h"></div>
-                    <div class="intersection-center">
-                        <span id="center-phase">NS • GREEN</span>
-                        <span class="countdown-big" id="center-countdown">30s</span>
-                        <span style="font-size:10px;color:#64748b;">SIMULATED</span>
-                    </div>
-
-                    <div class="signal-pod north" id="signal-N">
-                        <span class="signal-label">NORTH</span>
-                        <div class="lamps"><span class="lamp red"></span><span class="lamp yellow"></span><span class="lamp green"></span></div>
-                        <span class="signal-timer">--</span>
-                    </div>
-                    <div class="signal-pod south" id="signal-S">
-                        <span class="signal-label">SOUTH</span>
-                        <div class="lamps"><span class="lamp red"></span><span class="lamp yellow"></span><span class="lamp green"></span></div>
-                        <span class="signal-timer">--</span>
-                    </div>
-                    <div class="signal-pod west" id="signal-W">
-                        <span class="signal-label">WEST</span>
-                        <div class="lamps"><span class="lamp red"></span><span class="lamp yellow"></span><span class="lamp green"></span></div>
-                        <span class="signal-timer">--</span>
-                    </div>
-                    <div class="signal-pod east" id="signal-E">
-                        <span class="signal-label">EAST</span>
-                        <div class="lamps"><span class="lamp red"></span><span class="lamp yellow"></span><span class="lamp green"></span></div>
-                        <span class="signal-timer">--</span>
-                    </div>
-                </div>
-
-                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 10px;font-size:12.5px;">
-                    <div><span style="color:var(--text-muted);">Active Priority:</span> <strong id="sig-active-road">--</strong></div>
-                    <div><span style="color:var(--text-muted);">Next Priority:</span> <strong id="sig-next-road">--</strong></div>
-                    <div><span style="color:var(--text-muted);">Recommended Green:</span> <strong id="sig-green-dur">--</strong></div>
-                    <div><span style="color:var(--text-muted);">Safety Intervals:</span> <strong id="sig-clearance">--</strong></div>
-                </div>
-                <p id="signal-rationale" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;"></p>
-
-                <div class="controls-inline">
-                    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-secondary);">
-                        <input type="checkbox" id="pedestrian-check" /> Pedestrian Crossing
-                    </label>
-                    <select id="emergency-road-select" style="width:auto;">
-                        <option value="N">North</option>
-                        <option value="S">South</option>
-                        <option value="E">East</option>
-                        <option value="W">West</option>
-                    </select>
-                    <button class="btn btn-danger" id="btn-emergency">Emergency Override</button>
-                </div>
-            </div>
+    <!-- KPI Row -->
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <span class="kpi-label">Total Vehicles</span>
+            <span class="kpi-value" id="kpi-total-vehicles">--</span>
+            <span class="kpi-meta">Latest 4-road snapshot</span>
         </div>
-
-        <!-- 4. AI Prediction -->
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">AI Traffic Density Prediction</div>
-                        <div class="card-subtitle">Baseline EWMA + Linear Regression forecast vs actual detections</div>
-                    </div>
-                    <select id="pred-road-select" style="width:auto;">
-                        <option value="N">North</option>
-                        <option value="S">South</option>
-                        <option value="E">East</option>
-                        <option value="W">West</option>
-                    </select>
-                </div>
-                <div class="chart-container">
-                    <canvas id="chart-prediction"></canvas>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <span class="card-title">Forecast Summary (+15 min)</span>
-                    <span class="badge badge-warn">Predicted ≠ Actual</span>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>Road</th><th>Actual</th><th>Predicted</th><th>Density</th><th>Confidence</th><th>Model</th></tr>
-                        </thead>
-                        <tbody id="predictions-body"></tbody>
-                    </table>
-                </div>
-
-                <div class="card-header" style="margin-top:18px;">
-                    <span class="card-title">Recommended Timings per Road</span>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                        <tr><th>Road</th><th>Group</th><th>Vehicles</th><th>Density</th><th>Score</th><th>Green</th></tr>
-                        </thead>
-                        <tbody id="signal-plan-body"></tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Monitored Roads</span>
+            <span class="kpi-value" id="kpi-roads">4</span>
+            <span class="kpi-meta">N • S • E • W</span>
         </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Overall Density</span>
+            <span class="kpi-value" id="kpi-density">--</span>
+            <span class="kpi-meta">Low / Medium / High</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Avg Wait Time</span>
+            <span class="kpi-value" id="kpi-wait">--</span>
+            <span class="kpi-meta">Estimated delay</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Active Priority</span>
+            <span class="kpi-value" id="kpi-active-signal" style="font-size:18px;">--</span>
+            <span class="kpi-meta">Simulated green corridor</span>
+        </div>
+    </div>
 
-        <!-- 7. System Logs -->
+    <!-- 4 Approach Cards -->
+    <div class="grid-4" id="roads-grid"></div>
+
+    <!-- Main Two-Column Section: Video Detection + SVG 4-Way Intersection -->
+    <div class="grid-main">
+        <!-- Vehicle Detection & MP4 Upload -->
         <div class="card">
-            <div class="card-header">
-                <span class="card-title">System Logs</span>
-                <span class="card-subtitle">Detection events, signal recommendations, and system status</span>
+            <div class="card-head">
+                <div>
+                    <div class="card-title">Vehicle Detection & MP4 Video Analysis</div>
+                    <div class="card-sub">Supports street-level CCTV and overhead/drone MP4 videos with hybrid motion-assist</div>
+                </div>
+                <span class="badge badge-info" id="det-backend-tag">Ready</span>
+            </div>
+
+            <div class="preview-box" id="detection-preview">
+                <div class="preview-placeholder">
+                    Drop an MP4 video or click <strong>Analyze Sample MP4</strong> / <strong>Demo Preview</strong>
+                </div>
+            </div>
+
+            <div class="telemetry-strip">
+                <div class="telemetry-item">Avg Vehicles<strong id="det-avg">--</strong></div>
+                <div class="telemetry-item">Min / Peak<strong id="det-range">--</strong></div>
+                <div class="telemetry-item">Frames Read<strong id="det-frames">--</strong></div>
+                <div class="telemetry-item">Class Split<strong id="det-classes" style="font-size:11.5px;">--</strong></div>
+            </div>
+
+            <div class="lane-pills" id="det-lanes"></div>
+            <div class="det-notice" id="detection-status">Idle • Select a video file below and click Upload &amp; Detect.</div>
+
+            <!-- Drag & Drop Zone -->
+            <input type="file" id="upload-file-input" accept=".mp4,.avi,.mov,.mkv,.webm,.m4v,.jpg,.jpeg,.png,.webp" hidden />
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-text" id="dropzone-label">
+                    <strong>Click to choose</strong> or drag &amp; drop an MP4 / AVI / MOV / JPG file here
+                </div>
+                <span class="badge badge-info">Browse</span>
+            </div>
+
+            <div class="form-row" style="margin-bottom:10px;">
+                <div class="form-group" style="margin:0;">
+                    <label for="detect-road-select">Target Road Approach</label>
+                    <select id="detect-road-select">
+                        <option value="N">North (N)</option>
+                        <option value="S">South (S)</option>
+                        <option value="E">East (E)</option>
+                        <option value="W">West (W)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label for="conf-slider">
+                        <span>YOLO Confidence</span>
+                        <strong id="conf-value">0.18</strong>
+                    </label>
+                    <input type="range" id="conf-slider" min="0.08" max="0.75" step="0.02" value="0.18" />
+                </div>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);margin-bottom:12px;cursor:pointer;">
+                <input type="checkbox" id="motion-assist-check" checked />
+                Enable Hybrid Motion-Assist (OpenCV MOG2) — recommended for overhead / drone MP4 videos
+            </label>
+
+            <div class="btn-row wrap">
+                <button class="btn btn-primary" id="btn-upload">Upload &amp; Detect</button>
+                <button class="btn btn-secondary" id="btn-detect-sample">Analyze Sample MP4</button>
+                <button class="btn btn-secondary" id="btn-detect-demo">Demo Preview</button>
+            </div>
+        </div>
+
+        <!-- 4-Way Intersection Signal Control (Crisp SVG) -->
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <div class="card-title">4-Way Intersection Signal Control</div>
+                    <div class="card-sub">Conflict-free NS / EW phases with live countdown</div>
+                </div>
+                <button class="btn btn-primary" id="btn-sim-toggle">Start Simulation</button>
+            </div>
+
+            <div class="intersection-wrap">
+                <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-label="4-way traffic intersection">
+                    <!-- Grass/blocks -->
+                    <rect width="360" height="360" fill="#0b1526"/>
+                    <rect x="0" y="0" width="118" height="118" rx="10" fill="#102033"/>
+                    <rect x="242" y="0" width="118" height="118" rx="10" fill="#102033"/>
+                    <rect x="0" y="242" width="118" height="118" rx="10" fill="#102033"/>
+                    <rect x="242" y="242" width="118" height="118" rx="10" fill="#102033"/>
+
+                    <!-- Roads -->
+                    <rect x="118" y="0" width="124" height="360" fill="#1e293b"/>
+                    <rect x="0" y="118" width="360" height="124" fill="#1e293b"/>
+                    <rect x="118" y="118" width="124" height="124" fill="#192334"/>
+
+                    <!-- Lane dividers -->
+                    <line x1="180" y1="0" x2="180" y2="106" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10,8" opacity="0.55"/>
+                    <line x1="180" y1="254" x2="180" y2="360" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10,8" opacity="0.55"/>
+                    <line x1="0" y1="180" x2="106" y2="180" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10,8" opacity="0.55"/>
+                    <line x1="254" y1="180" x2="360" y2="180" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10,8" opacity="0.55"/>
+
+                    <!-- Crosswalk zebra stripes -->
+                    <g fill="#e2e8f0" opacity="0.35">
+                        <rect x="128" y="108" width="12" height="6"/><rect x="148" y="108" width="12" height="6"/><rect x="168" y="108" width="12" height="6"/><rect x="188" y="108" width="12" height="6"/><rect x="208" y="108" width="12" height="6"/>
+                        <rect x="128" y="246" width="12" height="6"/><rect x="148" y="246" width="12" height="6"/><rect x="168" y="246" width="12" height="6"/><rect x="188" y="246" width="12" height="6"/><rect x="208" y="246" width="12" height="6"/>
+                        <rect x="108" y="128" width="6" height="12"/><rect x="108" y="148" width="6" height="12"/><rect x="108" y="168" width="6" height="12"/><rect x="108" y="188" width="6" height="12"/><rect x="108" y="208" width="6" height="12"/>
+                        <rect x="246" y="128" width="6" height="12"/><rect x="246" y="148" width="6" height="12"/><rect x="246" y="168" width="6" height="12"/><rect x="246" y="188" width="6" height="12"/><rect x="246" y="208" width="6" height="12"/>
+                    </g>
+
+                    <!-- Center Countdown Hub -->
+                    <circle cx="180" cy="180" r="44" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+                    <text id="svg-center-group" x="180" y="166" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">NS • GREEN</text>
+                    <text id="svg-center-time" x="180" y="191" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="800">30s</text>
+                    <text x="180" y="207" text-anchor="middle" fill="#64748b" font-size="9" font-weight="600">SIMULATED</text>
+
+                    <!-- North Signal Pod -->
+                    <g id="svg-pod-N" transform="translate(142, 16)">
+                        <rect width="76" height="44" rx="8" fill="#090f1d" stroke="#334155"/>
+                        <text x="38" y="14" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">NORTH</text>
+                        <circle class="lamp-r" cx="19" cy="29" r="6" fill="#2b171b"/>
+                        <circle class="lamp-y" cx="38" cy="29" r="6" fill="#2b2313"/>
+                        <circle class="lamp-g" cx="57" cy="29" r="6" fill="#13291b"/>
+                    </g>
+
+                    <!-- South Signal Pod -->
+                    <g id="svg-pod-S" transform="translate(142, 300)">
+                        <rect width="76" height="44" rx="8" fill="#090f1d" stroke="#334155"/>
+                        <text x="38" y="14" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">SOUTH</text>
+                        <circle class="lamp-r" cx="19" cy="29" r="6" fill="#2b171b"/>
+                        <circle class="lamp-y" cx="38" cy="29" r="6" fill="#2b2313"/>
+                        <circle class="lamp-g" cx="57" cy="29" r="6" fill="#13291b"/>
+                    </g>
+
+                    <!-- West Signal Pod -->
+                    <g id="svg-pod-W" transform="translate(16, 158)">
+                        <rect width="76" height="44" rx="8" fill="#090f1d" stroke="#334155"/>
+                        <text x="38" y="14" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">WEST</text>
+                        <circle class="lamp-r" cx="19" cy="29" r="6" fill="#2b171b"/>
+                        <circle class="lamp-y" cx="38" cy="29" r="6" fill="#2b2313"/>
+                        <circle class="lamp-g" cx="57" cy="29" r="6" fill="#13291b"/>
+                    </g>
+
+                    <!-- East Signal Pod -->
+                    <g id="svg-pod-E" transform="translate(268, 158)">
+                        <rect width="76" height="44" rx="8" fill="#090f1d" stroke="#334155"/>
+                        <text x="38" y="14" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">EAST</text>
+                        <circle class="lamp-r" cx="19" cy="29" r="6" fill="#2b171b"/>
+                        <circle class="lamp-y" cx="38" cy="29" r="6" fill="#2b2313"/>
+                        <circle class="lamp-g" cx="57" cy="29" r="6" fill="#13291b"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="signal-meta-grid">
+                <div class="signal-meta-box">Active Priority<strong id="sig-active-road">--</strong></div>
+                <div class="signal-meta-box">Next Priority<strong id="sig-next-road">--</strong></div>
+                <div class="signal-meta-box">Recommended Green<strong id="sig-green-dur">--</strong></div>
+                <div class="signal-meta-box">Safety Clearance<strong id="sig-clearance">--</strong></div>
+            </div>
+
+            <div class="rationale-text" id="signal-rationale">Loading signal optimization rationale...</div>
+
+            <div class="override-bar">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+                    <input type="checkbox" id="pedestrian-check" /> Pedestrian Phase
+                </label>
+                <select id="emergency-road-select" style="width:auto;padding:6px 10px;">
+                    <option value="N">North</option>
+                    <option value="S">South</option>
+                    <option value="E">East</option>
+                    <option value="W">West</option>
+                </select>
+                <button class="btn btn-danger" id="btn-emergency">Emergency Override</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction & Recommended Timing Tables -->
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <div class="card-title">AI Density Forecast (Historical vs Predicted)</div>
+                    <div class="card-sub">Baseline EWMA + Linear Regression (+15 min)</div>
+                </div>
+                <select id="pred-road-select" style="width:auto;padding:6px 10px;">
+                    <option value="N">North</option>
+                    <option value="S">South</option>
+                    <option value="E">East</option>
+                    <option value="W">West</option>
+                </select>
+            </div>
+            <div class="chart-box"><canvas id="chart-prediction"></canvas></div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <span class="card-title">Forecast Summary (+15m)</span>
+                <span class="badge badge-warn">Predicted ≠ Actual</span>
+            </div>
+            <div class="table-wrap" style="margin-bottom:16px;">
+                <table>
+                    <thead><tr><th>Road</th><th>Actual</th><th>Predicted</th><th>Density</th><th>Conf.</th></tr></thead>
+                    <tbody id="predictions-body"></tbody>
+                </table>
+            </div>
+            <div class="card-head" style="margin-bottom:8px;">
+                <span class="card-title">Recommended Green Timing per Road</span>
             </div>
             <div class="table-wrap">
                 <table>
-                    <thead>
-                    <tr><th>Time (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr>
-                    </thead>
-                    <tbody id="logs-body"></tbody>
+                    <thead><tr><th>Road</th><th>Group</th><th>Vehicles</th><th>Density</th><th>Score</th><th>Green</th></tr></thead>
+                    <tbody id="signal-plan-body"></tbody>
                 </table>
             </div>
         </div>
-    </main>
-</div>
+    </div>
+
+    <!-- System Logs -->
+    <div class="card">
+        <div class="card-head">
+            <span class="card-title">System Logs</span>
+            <span class="card-sub">Recent detection events, signal recommendations, and diagnostics</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Time (UTC)</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
+                <tbody id="logs-body"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
 
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='js/traffic.js') }}"></script>
