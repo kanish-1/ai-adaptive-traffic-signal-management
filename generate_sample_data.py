@@ -1,6 +1,6 @@
+import csv
 import os
 import random
-import pandas as pd
 from datetime import datetime, timedelta
 
 os.makedirs("sample_data", exist_ok=True)
@@ -13,7 +13,7 @@ for i in range(200):
     ts = start_time + timedelta(minutes=5 * i)
     hour = ts.hour
     peak = 1.8 if (8 <= hour <= 10 or 17 <= hour <= 20) else 1.0
-    
+
     for direction in directions:
         cars = int(random.randint(5, 25) * peak)
         bikes = int(random.randint(3, 18) * peak)
@@ -22,19 +22,27 @@ for i in range(200):
         total = cars + bikes + buses + trucks
         density = "High" if total > 45 else ("Medium" if total > 20 else "Low")
         green_time = min(60, max(15, int(total * 1.1)))
-        
-        rows.append({
-            "timestamp": ts.strftime("%Y-%m-%d %H:%M:%S"),
-            "direction": direction,
-            "cars": cars,
-            "motorcycles": bikes,
-            "buses": buses,
-            "trucks": trucks,
-            "total_vehicles": total,
-            "density_level": density,
-            "recommended_green_sec": green_time
-        })
 
-df = pd.DataFrame(rows)
-df.to_csv("sample_data/sample_traffic_data.csv", index=False)
-print(f"Saved {len(df)} rows to sample_data/sample_traffic_data.csv")
+        rows.append([
+            ts.strftime("%Y-%m-%d %H:%M:%S"),
+            direction,
+            cars,
+            bikes,
+            buses,
+            trucks,
+            total,
+            density,
+            green_time
+        ])
+
+file_path = "sample_data/sample_traffic_data.csv"
+with open(file_path, mode="w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow([
+        "timestamp", "direction", "cars", "motorcycles",
+        "buses", "trucks", "total_vehicles", "density_level",
+        "recommended_green_sec"
+    ])
+    writer.writerows(rows)
+
+print(f"Saved {len(rows)} rows to {file_path}")
