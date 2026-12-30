@@ -1,0 +1,28 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local uploaded files (keep folder via .gitkeep if needed)
+uploads/*
+!uploads/.gitkeep
+
+# Optional YOLO weights (large binary)
+*.pt
+
+# Local runtime DB (auto-created & seeded on first run)
+# Uncomment below if you do not want to commit traffic.db
+# traffic.db
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

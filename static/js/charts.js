@@ -1,0 +1,199 @@
+// Chart.js renderers for Prediction and Analytics views
+
+const chartInstances = {};
+
+function destroyChart(id) {
+    if (chartInstances[id]) {
+        chartInstances[id].destroy();
+        delete chartInstances[id];
+    }
+}
+
+const commonChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            labels: { color: "#cbd5e1", font: { size: 12 } },
+        },
+    },
+    scales: {
+        x: {
+            ticks: { color: "#94a3b8", font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.08)" },
+        },
+        y: {
+            beginAtZero: true,
+            ticks: { color: "#94a3b8", font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.08)" },
+        },
+    },
+};
+
+function renderPredictionChart(canvasId, seriesObj) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !seriesObj) return;
+    destroyChart(canvasId);
+
+    chartInstances[canvasId] = new Chart(canvas.getContext("2d"), {
+        type: "line",
+        data: {
+            labels: seriesObj.labels,
+            datasets: [
+                {
+                    label: "Actual / Observed Vehicles",
+                    data: seriesObj.actual,
+                    borderColor: "#38bdf8",
+                    backgroundColor: "rgba(56, 189, 248, 0.14)",
+                    tension: 0.3,
+                    fill: true,
+                    spanGaps: false,
+                },
+                {
+                    label: "Predicted Vehicles (Baseline Model)",
+                    data: seriesObj.predicted,
+                    borderColor: "#f59e0b",
+                    borderDash: [6, 5],
+                    pointRadius: 5,
+                    tension: 0.25,
+                    spanGaps: false,
+                },
+            ],
+        },
+        options: commonChartOptions,
+    });
+}
+
+async function loadAnalyticsPage() {
+    try {
+        const res = await fetch("/api/analytics");
+        const data = await res.json();
+
+        // KPI updates
+        const comp = data.comparison || {};
+        const elAdaptive = document.getElementById("kpi-adaptive-wait");
+        const elFixed = document.getElementById("kpi-fixed-wait");
+        const elReduction = document.getElementById("kpi-wait-reduction");
+        if (elAdaptive) elAdaptive.textContent = `${comp.adaptive_avg_wait_seconds ?? 0}s`;
+        if (elFixed) elFixed.textContent = `${comp.fixed_avg_wait_seconds ?? 0}s`;
+        if (elReduction) elReduction.textContent = `${comp.wait_reduction_pct ?? 0}%`;
+
+        // Road comparison bar chart
+        const cRoad = document.getElementById("chart-road-density");
+        if (cRoad) {
+            destroyChart("chart-road-density");
+            chartInstances["chart-road-density"] = new Chart(cRoad.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: data.road_summary.map(r => r.road_name),
+                    datasets: [
+                        {
+                            label: "Average Vehicles",
+                            data: data.road_summary.map(r => r.avg_vehicles),
+                            backgroundColor: "rgba(56, 189, 248, 0.72)",
+                            borderRadius: 6,
+                        },
+                        {
+                            label: "Peak Vehicles",
+                            data: data.road_summary.map(r => r.peak_vehicles),
+                            backgroundColor: "rgba(248, 113, 113, 0.68)",
+                            borderRadius: 6,
+                        },
+                    ],
+                },
+                options: commonChartOptions,
+            });
+        }
+
+        // Fixed vs Adaptive comparison chart
+        const cComp = document.getElementById("chart-fixed-adaptive");
+        if (cComp) {
+            destroyChart("chart-fixed-adaptive");
+            chartInstances["chart-fixed-adaptive"] = new Chart(cComp.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: ["Fixed-Time Baseline", "Adaptive AI Algorithm"],
+                    datasets: [
+                        {
+                            label: "Average Waiting Time (seconds)",
+                            data: [comp.fixed_avg_wait_seconds, comp.adaptive_avg_wait_seconds],
+                            backgroundColor: ["rgba(245, 158, 11, 0.75)", "rgba(34, 197, 94, 0.78)"],
+                            borderRadius: 8,
+                        },
+                    ],
+                },
+                options: commonChartOptions,
+            });
+        }
+
+        // Vehicle type doughnut chart
+        const cTypes = document.getElementById("chart-vehicle-types");
+        if (cTypes) {
+            destroyChart("chart-vehicle-types");
+            const vt = data.vehicle_type_totals || {};
+            chartInstances["chart-vehicle-types"] = new Chart(cTypes.getContext("2d"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Cars", "Motorcycles", "Buses", "Trucks"],
+                    datasets: [
+                        {
+                            data: [vt.car || 0, vt.motorcycle || 0, vt.bus || 0, vt.truck || 0],
+                            backgroundColor: ["#38bdf8", "#34d399", "#fbbf24", "#f87171"],
+                            borderColor: "#121b2e",
+                            borderWidth: 2,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } },
+                },
+            });
+        }
+
+        // Timeline chart
+        const cTimeline = document.getElementById("chart-timeline");
+        if (cTimeline && data.timeline) {
+            destroyChart("chart-timeline");
+            const colors = { N: "#38bdf8", S: "#34d399", E: "#fbbf24", W: "#f87171" };
+            const names = { N: "North", S: "South", E: "East", W: "West" };
+            chartInstances["chart-timeline"] = new Chart(cTimeline.getContext("2d"), {
+                type: "line",
+                data: {
+                    labels: data.timeline.labels,
+                    datasets: Object.keys(data.timeline.roads).map(code => ({
+                        label: names[code] || code,
+                        data: data.timeline.roads[code],
+                        borderColor: colors[code] || "#cbd5e1",
+                        tension: 0.3,
+                        fill: false,
+                    })),
+                },
+                options: commonChartOptions,
+            });
+        }
+
+        // History table
+        const tbody = document.getElementById("analytics-history-body");
+        if (tbody) {
+            tbody.innerHTML = (data.history_records || [])
+                .map(
+                    r => `
+                <tr>
+                    <td>${escapeHtml(r.timestamp ? r.timestamp.replace("T", " ").slice(0, 19) : "-")}</td>
+                    <td><strong>${escapeHtml(r.road_name || r.road_code)}</strong></td>
+                    <td>${r.total_count}</td>
+                    <td>${r.car_count} / ${r.motorcycle_count} / ${r.bus_count} / ${r.truck_count}</td>
+                    <td><span class="badge ${densityBadgeClass(r.density_level)}">${escapeHtml(r.density_level)}</span></td>
+                    <td>${r.avg_wait_seconds}s</td>
+                    <td><span class="badge badge-info">${escapeHtml(r.source_mode)}</span></td>
+                </tr>`
+                )
+                .join("");
+        }
+    } catch (err) {
+        console.error(err);
+        showToast("Failed to load analytics data.", true);
+    }
+}
